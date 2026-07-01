@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เครื่องมือนักลงทุน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #06101d;
+      --surface:    #0c1a2c;
+      --surface-hi: #112236;
+      --border:     #1a3352;
+      --border-hi:  #254d7a;
+      --text:       #dceeff;
+      --text-2:     #6a90b8;
+      --text-3:     #334d68;
+      --accent:     #3d85f0;
+      --accent-dim: rgba(61,133,240,0.13);
+      --green:      #10d4a0;
+      --green-dim:  rgba(16,212,160,0.12);
+      --red:        #f06060;
+      --red-dim:    rgba(240,96,96,0.12);
+      --yellow:     #f59e0b;
+      --yellow-dim: rgba(245,158,11,0.12);
+      --purple:     #a78bfa;
+    }
+
+    body {
+      font-family: 'Sarabun', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hdr-left { display: flex; align-items: center; gap: 0.85rem; }
+
+    .hdr-badge {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), #60a5fa);
+      border-radius: 9px;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+      flex-shrink: 0;
+    }
+
+    .hdr-title { font-size: 15px; font-weight: 700; }
+    .hdr-sub   { font-size: 11px; color: var(--text-3); }
+    .hdr-date  { font-size: 12px; color: var(--text-2); }
+
+    /* ── Tabs ── */
+    .tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      gap: 0;
+    }
+
+    .tab {
+      padding: 0.9rem 1.5rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-2);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .tab:hover  { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Main ── */
+    main { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Section Title ── */
+    .sec-title {
+      font-size: 20px; font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .sec-sub {
+      font-size: 13px; color: var(--text-2);
+      margin-bottom: 1.75rem;
+    }
+
+    /* ── Panel ── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-title {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-2); margin-bottom: 1.25rem;
+    }
+
+    /* ── Form ── */
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .form-grid-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+    .field label {
+      display: block;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--text-2); margin-bottom: 0.35rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 0.55rem 0.8rem;
+      font-size: 14px; font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .field input::placeholder { color: var(--text-3); }
+    .field select option { background: var(--surface); }
+
+    .field input[type=number]::-webkit-inner-spin-button,
+    .field input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; }
+    .field input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 0.6rem 1.75rem;
+      border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; font-family: inherit;
+      cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-green  { background: var(--green); color: #06101d; }
+    .btn-green:hover { opacity: 0.85; }
+
+    /* ── Quiz ── */
+    .q-card {
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .q-header {
+      display: flex; align-items: flex-start; gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .q-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0; margin-top: 1px;
+    }
+
+    .q-text { font-size: 15px; font-weight: 600; line-height: 1.5; }
+
+    .options { display: flex; flex-direction: column; gap: 0.5rem; padding-left: 2.2rem; }
+
+    .opt {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 14px;
+    }
+    .opt:hover { border-color: var(--accent); background: var(--accent-dim); }
+    .opt input[type=radio] { accent-color: var(--accent); width: 15px; height: 15px; flex-shrink: 0; }
+    .opt.selected { border-color: var(--accent); background: var(--accent-dim); }
+
+    /* Quiz Result */
+    .risk-result {
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-top: 1.5rem;
+      display: none;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .risk-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .risk-name { font-size: 22px; font-weight: 800; margin-bottom: 0.5rem; }
+    .risk-desc { font-size: 14px; color: var(--text-2); line-height: 1.7; margin-bottom: 1.5rem; }
+
+    .score-bar-wrap {
+      margin-bottom: 1.5rem;
+    }
+    .score-bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--text-2); margin-bottom: 0.4rem;
+    }
+    .score-bar-track {
+      height: 8px; background: var(--border);
+      border-radius: 999px; overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%; border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    .alloc-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-2); margin-bottom: 0.75rem; }
+
+    .alloc-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 0.5rem; font-size: 13px;
+    }
+    .alloc-name { width: 130px; flex-shrink: 0; }
+    .alloc-track { flex: 1; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .alloc-fill  { height: 100%; border-radius: 999px; }
+    .alloc-pct   { width: 36px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* ── Stock Analyzer ── */
+    .market-toggle {
+      display: flex; gap: 0.5rem; margin-bottom: 1.25rem;
+    }
+    .market-btn {
+      padding: 0.4rem 1.2rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px; font-weight: 700; font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .market-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .metric-cards {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1rem; margin-bottom: 1.25rem;
+    }
+
+    .metric-card {
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .metric-lbl {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-2); margin-bottom: 0.35rem;
+    }
+    .metric-val { font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem; }
+    .metric-tag {
+      display: inline-block;
+      padding: 2px 8px; border-radius: 5px;
+      font-size: 11px; font-weight: 700;
+    }
+    .metric-bench { font-size: 11px; color: var(--text-3); margin-top: 0.3rem; }
+
+    .overall-card {
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .overall-icon { font-size: 2.2rem; }
+    .overall-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); }
+    .overall-text { font-size: 1.3rem; font-weight: 800; }
+    .overall-detail { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+
+    .disclaimer {
+      font-size: 11px; color: var(--text-3);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem; margin-top: 0.75rem;
+    }
+
+    /* ── DCA Calculator ── */
+    .dca-layout {
+      display: grid; grid-template-columns: 380px 1fr;
+      gap: 1.25rem; align-items: start;
+    }
+
+    .stat-cards {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1rem; margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+
+    .stat-lbl {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-2); margin-bottom: 0.3rem;
+    }
+    .stat-val {
+      font-size: 1.2rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .stat-note { font-size: 11px; margin-top: 0.25rem; }
+
+    /* DCA Chart */
+    .chart-wrap {
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .chart-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-2); margin-bottom: 1rem;
+    }
+
+    .chart-legend {
+      display: flex; gap: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 12px; color: var(--text-2); }
+    .legend-dot  { width: 10px; height: 10px; border-radius: 2px; }
+
+    #dcaChart { width: 100%; display: block; }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center; padding: 3rem 1rem;
+      color: var(--text-3); font-size: 13px;
+    }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+    /* ── Utilities ── */
+    .mt1 { margin-top: 1rem; }
+    .mt15 { margin-top: 1.5rem; }
+    .flex { display: flex; }
+    .gap1 { gap: 1rem; }
+    .items-center { align-items: center; }
+    .justify-end { justify-content: flex-end; }
+
+    .tag {
+      display: inline-block; padding: 2px 8px;
+      border-radius: 5px; font-size: 11px; font-weight: 700;
+    }
+    .tag-green  { background: var(--green-dim);  color: var(--green); }
+    .tag-red    { background: var(--red-dim);    color: var(--red); }
+    .tag-yellow { background: var(--yellow-dim); color: var(--yellow); }
+    .tag-blue   { background: var(--accent-dim); color: var(--accent); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="hdr-left">
+    <div class="hdr-badge">INV</div>
+    <div>
+      <div class="hdr-title">เครื่องมือนักลงทุน</div>
+      <div class="hdr-sub">Thai &amp; US Stock Investor Tools</div>
+    </div>
+  </div>
+  <div class="hdr-date" id="hdrDate"></div>
+</header>
+
+<!-- Tabs -->
+<nav class="tabs">
+  <button class="tab active" onclick="switchTab('quiz', this)">แบบทดสอบความเสี่ยง</button>
+  <button class="tab" onclick="switchTab('analyzer', this)">วิเคราะห์หุ้น</button>
+  <button class="tab" onclick="switchTab('dca', this)">คำนวณ DCA</button>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════════════ QUIZ ══ -->
+<section id="quiz" class="section active">
+  <div class="sec-title">แบบทดสอบโปรไฟล์ความเสี่ยง</div>
+  <div class="sec-sub">ตอบคำถาม 5 ข้อเพื่อค้นหาระดับความเสี่ยงที่เหมาะสมกับท่าน</div>
+
+  <div id="quizQuestions"></div>
+
+  <div class="flex justify-end mt1">
+    <button class="btn btn-primary" onclick="calcRisk()">ดูผลการทดสอบ</button>
+  </div>
+
+  <div id="riskResult" class="panel risk-result"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ ANALYZER ══ -->
+<section id="analyzer" class="section">
+  <div class="sec-title">วิเคราะห์หุ้น</div>
+  <div class="sec-sub">กรอกข้อมูลตัวเลขของหุ้นเพื่อรับการประเมินเบื้องต้น</div>
+
+  <div class="panel">
+    <div class="panel-title">เลือกตลาดและกรอกข้อมูล</div>
+
+    <div class="market-toggle" id="marketToggle">
+      <button class="market-btn active" onclick="setMarket('SET', this)">ตลาดหุ้นไทย (SET)</button>
+      <button class="market-btn" onclick="setMarket('US', this)">ตลาดหุ้นสหรัฐ (US)</button>
+    </div>
+
+    <div class="form-grid form-grid-2" style="margin-bottom:1rem">
+      <div class="field">
+        <label>ชื่อหุ้น / Ticker</label>
+        <input id="sName" type="text" placeholder="เช่น ADVANC, AAPL" />
+      </div>
+      <div class="field">
+        <label>ราคาหุ้น (บาท / USD)</label>
+        <input id="sPrice" type="number" placeholder="เช่น 235.00" step="0.01" min="0" />
+      </div>
+    </div>
+
+    <div class="form-grid form-grid-3" style="margin-bottom:1.25rem">
+      <div class="field">
+        <label>P/E Ratio</label>
+        <input id="sPE" type="number" placeholder="เช่น 15.5" step="0.01" min="0" />
+      </div>
+      <div class="field">
+        <label>P/BV Ratio</label>
+        <input id="sPBV" type="number" placeholder="เช่น 1.8" step="0.01" min="0" />
+      </div>
+      <div class="field">
+        <label>Dividend Yield (%)</label>
+        <input id="sDiv" type="number" placeholder="เช่น 3.5" step="0.01" min="0" />
+      </div>
+    </div>
+
+    <div class="flex justify-end">
+      <button class="btn btn-primary" onclick="analyzeStock()">วิเคราะห์หุ้น</button>
+    </div>
+  </div>
+
+  <div id="stockResult" style="display:none">
+    <div class="metric-cards" id="metricCards"></div>
+    <div class="panel" id="overallCard"></div>
+  </div>
+
+  <div id="stockEmpty" class="panel empty">
+    <div class="empty-icon">📊</div>
+    <div>กรอกข้อมูลด้านบนแล้วกด "วิเคราะห์หุ้น" เพื่อรับผลการประเมิน</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ DCA ══ -->
+<section id="dca" class="section">
+  <div class="sec-title">เครื่องคำนวณ DCA</div>
+  <div class="sec-sub">คำนวณผลตอบแทนจากการลงทุนแบบถัวเฉลี่ยต้นทุน (Dollar Cost Averaging)</div>
+
+  <div class="dca-layout">
+    <!-- Inputs -->
+    <div class="panel" style="margin-bottom:0">
+      <div class="panel-title">กรอกข้อมูลการลงทุน</div>
+
+      <div class="form-grid" style="margin-bottom:1rem">
+        <div class="field">
+          <label>เงินลงทุนเริ่มต้น (บาท)</label>
+          <input id="dcaInit" type="number" placeholder="เช่น 100,000" min="0" />
+        </div>
+        <div class="field">
+          <label>ลงทุนเพิ่มรายเดือน (บาท)</label>
+          <input id="dcaMonthly" type="number" placeholder="เช่น 5,000" min="0" />
+        </div>
+        <div class="field">
+          <label>ระยะเวลาลงทุน (ปี)</label>
+          <input id="dcaYears" type="number" placeholder="เช่น 10" min="1" max="50" />
+        </div>
+        <div class="field">
+          <label>ผลตอบแทนที่คาดหวัง (%/ปี)</label>
+          <input id="dcaRate" type="number" placeholder="เช่น 8" min="0" max="100" step="0.1" />
+        </div>
+      </div>
+
+      <button class="btn btn-green" style="width:100%" onclick="calcDCA()">คำนวณผลตอบแทน</button>
+
+      <div id="dcaSummary" style="display:none;margin-top:1.5rem">
+        <div class="stat-cards" id="dcaStatCards"></div>
+        <div style="background:var(--surface-hi);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;text-align:center">
+          <div class="stat-lbl">ผลตอบแทนรวม</div>
+          <div class="stat-val" id="dcaROI" style="font-size:2rem;color:var(--green)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div>
+      <div class="chart-wrap">
+        <div class="chart-title">กราฟการเติบโตของพอร์ตโฟลิโอ</div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>มูลค่าพอร์ต</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--border-hi)"></div>เงินลงทุนสะสม</div>
+        </div>
+        <svg id="dcaChart" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid meet">
+          <text x="280" y="130" text-anchor="middle" fill="#334d68" font-size="13">กรอกข้อมูลและกด "คำนวณ" เพื่อดูกราฟ</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+  // ── Date ────────────────────────────────────────────────────────────────────
+  document.getElementById('hdrDate').textContent = new Date().toLocaleDateString('th-TH', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // ── Tab switching ────────────────────────────────────────────────────────────
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ══════════════════════════════════════════════════════════════ QUIZ ════════
+  const questions = [
+    {
+      text: 'ท่านมีประสบการณ์การลงทุนในตลาดหุ้นมานานเท่าใด?',
+      opts: ['ไม่มีประสบการณ์เลย', 'น้อยกว่า 2 ปี', '2–5 ปี', 'มากกว่า 5 ปี']
+    },
+    {
+      text: 'หากพอร์ตของท่านลดลง 20% ใน 1 เดือน ท่านจะทำอย่างไร?',
+      opts: ['ขายทันทีเพื่อหยุดการขาดทุน', 'ขายบางส่วนและรอดูสถานการณ์', 'ถือต่อและรอให้ตลาดฟื้นตัว', 'ซื้อเพิ่มถือว่าเป็นโอกาส']
+    },
+    {
+      text: 'ท่านวางแผนจะใช้เงินลงทุนนี้เมื่อใด?',
+      opts: ['ภายใน 1 ปี', '1–3 ปี', '3–5 ปี', 'มากกว่า 5 ปี']
+    },
+    {
+      text: 'เป้าหมายหลักในการลงทุนของท่านคืออะไร?',
+      opts: ['รักษามูลค่าเงิน ไม่ต้องการเสี่ยง', 'รายได้สม่ำเสมอจากเงินปันผล', 'เติบโตของเงินในระยะกลาง', 'ผลตอบแทนสูงสุด ยอมรับความเสี่ยงได้มาก']
+    },
+    {
+      text: 'ท่านสามารถยอมรับการขาดทุนได้มากแค่ไหนโดยไม่กังวล?',
+      opts: ['ไม่ยอมรับการขาดทุนเลย', 'ขาดทุนได้ไม่เกิน 10%', 'ขาดทุนได้ 10–20%', 'ขาดทุนได้มากกว่า 20% หากมีโอกาสกำไรสูง']
+    }
+  ];
+
+  const profiles = [
+    {
+      range: [0, 5], color: '#10d4a0', bgColor: 'rgba(16,212,160,0.08)', borderColor: 'rgba(16,212,160,0.25)',
+      name: 'นักลงทุนแบบอนุรักษ์นิยม', nameEn: 'Conservative',
+      icon: '🛡️',
+      desc: 'ท่านให้ความสำคัญกับความปลอดภัยของเงินต้นมากกว่าผลตอบแทน เหมาะกับการลงทุนในพันธบัตร เงินฝากประจำ กองทุนตลาดเงิน หรือหุ้นที่มีเงินปันผลสม่ำเสมอ',
+      alloc: [
+        { name: 'พันธบัตร/เงินฝาก', pct: 60, color: '#10d4a0' },
+        { name: 'กองทุนรวม', pct: 25, color: '#3d85f0' },
+        { name: 'หุ้นปันผล', pct: 15, color: '#f59e0b' },
+      ]
+    },
+    {
+      range: [6, 10], color: '#3d85f0', bgColor: 'rgba(61,133,240,0.08)', borderColor: 'rgba(61,133,240,0.25)',
+      name: 'นักลงทุนแบบสมดุล', nameEn: 'Moderate',
+      icon: '⚖️',
+      desc: 'ท่านต้องการสมดุลระหว่างการเติบโตและการบริหารความเสี่ยง เหมาะกับกองทุนผสม หุ้น Blue Chip ขนาดใหญ่ และพันธบัตรในสัดส่วนที่พอดี',
+      alloc: [
+        { name: 'หุ้น', pct: 50, color: '#3d85f0' },
+        { name: 'พันธบัตร/ตราสารหนี้', pct: 35, color: '#10d4a0' },
+        { name: 'สินทรัพย์ทางเลือก', pct: 15, color: '#f59e0b' },
+      ]
+    },
+    {
+      range: [11, 15], color: '#f59e0b', bgColor: 'rgba(245,158,11,0.08)', borderColor: 'rgba(245,158,11,0.25)',
+      name: 'นักลงทุนแบบเชิงรุก', nameEn: 'Aggressive',
+      icon: '🚀',
+      desc: 'ท่านมุ่งเน้นการสร้างผลตอบแทนสูงสุดและยอมรับความผันผวนได้ดี เหมาะกับหุ้นเติบโต หุ้นเทคโนโลยี กองทุนต่างประเทศ และสินทรัพย์ทางเลือก',
+      alloc: [
+        { name: 'หุ้นเติบโต', pct: 70, color: '#f59e0b' },
+        { name: 'หุ้นต่างประเทศ', pct: 20, color: '#3d85f0' },
+        { name: 'สินทรัพย์ทางเลือก', pct: 10, color: '#10d4a0' },
+      ]
+    }
+  ];
+
+  // Build quiz HTML
+  (function buildQuiz() {
+    const wrap = document.getElementById('quizQuestions');
+    questions.forEach((q, qi) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.innerHTML = `
+        <div class="q-header">
+          <div class="q-num">${qi + 1}</div>
+          <div class="q-text">${q.text}</div>
+        </div>
+        <div class="options">
+          ${q.opts.map((o, oi) => `
+            <label class="opt">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              ${o}
+            </label>`).join('')}
+        </div>`;
+      wrap.appendChild(card);
+    });
+
+    // Style selected radio labels
+    wrap.querySelectorAll('input[type=radio]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.querySelectorAll(`[name="${radio.name}"]`).forEach(r => r.closest('.opt').classList.remove('selected'));
+        radio.closest('.opt').classList.add('selected');
+      });
+    });
+  })();
+
+  function calcRisk() {
+    let total = 0, answered = 0;
+    questions.forEach((_, i) => {
+      const sel = document.querySelector(`[name="q${i}"]:checked`);
+      if (sel) { total += parseInt(sel.value); answered++; }
+    });
+
+    if (answered < questions.length) {
+      alert('กรุณาตอบคำถามให้ครบทุกข้อ'); return;
+    }
+
+    const profile = profiles.find(p => total >= p.range[0] && total <= p.range[1]);
+    const maxScore = questions.length * 3;
+    const pct = Math.round((total / maxScore) * 100);
+
+    const res = document.getElementById('riskResult');
+    res.style.background = profile.bgColor;
+    res.style.border = `1px solid ${profile.borderColor}`;
+    res.innerHTML = `
+      <div class="risk-badge" style="background:${profile.bgColor};border:1px solid ${profile.borderColor};color:${profile.color}">
+        ${profile.icon} ${profile.nameEn}
+      </div>
+      <div class="risk-name" style="color:${profile.color}">${profile.name}</div>
+      <div class="risk-desc">${profile.desc}</div>
+
+      <div class="score-bar-wrap">
+        <div class="score-bar-label">
+          <span>อนุรักษ์นิยม</span><span>คะแนน ${total}/${maxScore}</span><span>เชิงรุก</span>
+        </div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" style="width:${pct}%;background:${profile.color}"></div>
+        </div>
+      </div>
+
+      <div class="alloc-title">สัดส่วนพอร์ตที่แนะนำ</div>
+      ${profile.alloc.map(a => `
+        <div class="alloc-row">
+          <div class="alloc-name">${a.name}</div>
+          <div class="alloc-track"><div class="alloc-fill" style="width:${a.pct}%;background:${a.color}"></div></div>
+          <div class="alloc-pct" style="color:${a.color}">${a.pct}%</div>
+        </div>`).join('')}`;
+    res.style.display = 'block';
+    res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ════════════════════════════════════════════════════════ ANALYZER ══════════
+  let currentMarket = 'SET';
+
+  const benchmarks = {
+    SET: {
+      pe:  { low: 10, high: 18, avg: '15x', unit: 'เท่า' },
+      pbv: { low: 1,  high: 2,  avg: '1.5x', unit: 'เท่า' },
+      div: { low: 2,  high: 4,  avg: '3%', unit: '%', higherBetter: true }
+    },
+    US: {
+      pe:  { low: 15, high: 25, avg: '22x', unit: 'เท่า' },
+      pbv: { low: 2,  high: 4,  avg: '3x', unit: 'เท่า' },
+      div: { low: 1,  high: 3,  avg: '1.5%', unit: '%', higherBetter: true }
+    }
+  };
+
+  function setMarket(m, btn) {
+    currentMarket = m;
+    document.querySelectorAll('.market-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function evalMetric(val, b, higherBetter) {
+    if (higherBetter) {
+      if (val >= b.high) return { label: 'ดีมาก', cls: 'tag-green', score: 2 };
+      if (val >= b.low)  return { label: 'ดี', cls: 'tag-yellow', score: 1 };
+      return { label: 'ต่ำ', cls: 'tag-red', score: 0 };
+    } else {
+      if (val < b.low)  return { label: 'ถูกมาก', cls: 'tag-green', score: 2 };
+      if (val <= b.high) return { label: 'เหมาะสม', cls: 'tag-yellow', score: 1 };
+      return { label: 'แพง', cls: 'tag-red', score: 0 };
+    }
+  }
+
+  function analyzeStock() {
+    const name  = document.getElementById('sName').value.trim() || 'N/A';
+    const pe    = parseFloat(document.getElementById('sPE').value);
+    const pbv   = parseFloat(document.getElementById('sPBV').value);
+    const div   = parseFloat(document.getElementById('sDiv').value);
+
+    if (isNaN(pe) || isNaN(pbv) || isNaN(div)) {
+      alert('กรุณากรอก P/E, P/BV และ Dividend Yield ให้ครบ'); return;
+    }
+
+    const b = benchmarks[currentMarket];
+    const ePE  = evalMetric(pe,  b.pe,  false);
+    const ePBV = evalMetric(pbv, b.pbv, false);
+    const eDiv = evalMetric(div, b.div, true);
+    const total = ePE.score + ePBV.score + eDiv.score;
+
+    let overall;
+    if (total >= 5)      overall = { icon: '✅', text: 'น่าลงทุน',  cls: 'tag-green',  bg: 'rgba(16,212,160,0.08)',  border: 'rgba(16,212,160,0.2)',  detail: `${name} มีตัวเลขพื้นฐานที่ดีในหลายมิติ อาจเป็นโอกาสลงทุนที่น่าสนใจ` };
+    else if (total >= 3) overall = { icon: '⚠️', text: 'เฝ้าระวัง', cls: 'tag-yellow', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)', detail: `${name} มีบางมิติที่น่าสนใจ แต่ควรศึกษาปัจจัยพื้นฐานเพิ่มเติมก่อนตัดสินใจ` };
+    else                 overall = { icon: '🔴', text: 'ระวัง',     cls: 'tag-red',    bg: 'rgba(240,96,96,0.08)',  border: 'rgba(240,96,96,0.2)',  detail: `ตัวเลขของ ${name} บ่งชี้ว่าราคาอาจสูงเกินมูลค่าพื้นฐาน ควรรอจังหวะที่เหมาะสมกว่านี้` };
+
+    document.getElementById('metricCards').innerHTML = `
+      <div class="metric-card">
+        <div class="metric-lbl">P/E Ratio</div>
+        <div class="metric-val">${pe.toFixed(1)}<span style="font-size:1rem;font-weight:500;color:var(--text-2)">x</span></div>
+        <span class="tag ${ePE.cls} metric-tag">${ePE.label}</span>
+        <div class="metric-bench">ค่าเฉลี่ย ${currentMarket}: ${b.pe.avg} | ต่ำกว่า ${b.pe.low}x = ถูก</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">P/BV Ratio</div>
+        <div class="metric-val">${pbv.toFixed(2)}<span style="font-size:1rem;font-weight:500;color:var(--text-2)">x</span></div>
+        <span class="tag ${ePBV.cls} metric-tag">${ePBV.label}</span>
+        <div class="metric-bench">ค่าเฉลี่ย ${currentMarket}: ${b.pbv.avg} | ต่ำกว่า ${b.pbv.low}x = ถูก</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Dividend Yield</div>
+        <div class="metric-val">${div.toFixed(2)}<span style="font-size:1rem;font-weight:500;color:var(--text-2)">%</span></div>
+        <span class="tag ${eDiv.cls} metric-tag">${eDiv.label}</span>
+        <div class="metric-bench">ค่าเฉลี่ย ${currentMarket}: ${b.div.avg} | สูงกว่า ${b.div.high}% = ดีมาก</div>
+      </div>`;
+
+    document.getElementById('overallCard').innerHTML = `
+      <div class="overall-card" style="background:${overall.bg};border:1px solid ${overall.border};border-radius:8px;margin-bottom:1rem">
+        <div class="overall-icon">${overall.icon}</div>
+        <div>
+          <div class="overall-label">ผลการประเมิน — ${name} (${currentMarket})</div>
+          <div class="overall-text"><span class="tag ${overall.cls}">${overall.text}</span></div>
+          <div class="overall-detail">${overall.detail}</div>
+        </div>
+      </div>
+      <div class="disclaimer">⚠️ ข้อมูลนี้เพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน การลงทุนมีความเสี่ยง ผู้ลงทุนควรศึกษาข้อมูลให้ครบถ้วนก่อนตัดสินใจ</div>`;
+
+    document.getElementById('stockResult').style.display = 'block';
+    document.getElementById('stockEmpty').style.display = 'none';
+  }
+
+  // ══════════════════════════════════════════════════════════════ DCA ═════════
+  function fmtTHB(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + ' ล้าน';
+    return Math.round(n).toLocaleString('th-TH') + ' บาท';
+  }
+
+  function calcDCA() {
+    const init    = parseFloat(document.getElementById('dcaInit').value)    || 0;
+    const monthly = parseFloat(document.getElementById('dcaMonthly').value) || 0;
+    const years   = parseFloat(document.getElementById('dcaYears').value)   || 0;
+    const rate    = parseFloat(document.getElementById('dcaRate').value)    || 0;
+
+    if (years <= 0) { alert('กรุณากรอกระยะเวลาลงทุน'); return; }
+
+    const mr = rate / 100 / 12;
+    const months = Math.round(years * 12);
+
+    const fvInit    = init * Math.pow(1 + mr, months);
+    const fvMonthly = mr > 0
+      ? monthly * (Math.pow(1 + mr, months) - 1) / mr
+      : monthly * months;
+
+    const totalVal      = fvInit + fvMonthly;
+    const totalInvested = init + monthly * months;
+    const totalGain     = totalVal - totalInvested;
+    const roi           = totalInvested > 0 ? ((totalGain / totalInvested) * 100) : 0;
+
+    // Build yearly chart data
+    const data = [];
+    for (let y = 0; y <= years; y++) {
+      const m  = Math.round(y * 12);
+      const fI = init * Math.pow(1 + mr, m);
+      const fM = mr > 0 ? monthly * (Math.pow(1 + mr, m) - 1) / mr : monthly * m;
+      data.push({ year: y, value: fI + fM, invested: init + monthly * m });
+    }
+
+    // Stat cards
+    document.getElementById('dcaStatCards').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-lbl">เงินลงทุนสะสม</div>
+        <div class="stat-val">${fmtTHB(totalInvested)}</div>
+        <div class="stat-note dim">รวม ${years} ปี</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">มูลค่าพอร์ต</div>
+        <div class="stat-val" style="color:var(--accent)">${fmtTHB(totalVal)}</div>
+        <div class="stat-note dim">ณ สิ้นสุดระยะเวลา</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">กำไรสุทธิ</div>
+        <div class="stat-val" style="color:var(--green)">${fmtTHB(totalGain)}</div>
+        <div class="stat-note up">+${fmtTHB(totalGain)} จากดอกเบี้ยทบต้น</div>
+      </div>`;
+
+    document.getElementById('dcaROI').textContent = `+${roi.toFixed(1)}%`;
+    document.getElementById('dcaSummary').style.display = 'block';
+
+    drawDCAChart(data);
+  }
+
+  function drawDCAChart(data) {
+    const svg = document.getElementById('dcaChart');
+    svg.innerHTML = '';
+
+    const W=560, H=260, PL=72, PR=16, PT=16, PB=36;
+    const cW=W-PL-PR, cH=H-PT-PB;
+    const maxVal = Math.max(...data.map(d => d.value)) * 1.05;
+    const n = data.length;
+
+    const px = i => PL + (i/(n-1)) * cW;
+    const py = v => PT + (1 - v/maxVal) * cH;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs) => {
+      const e = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k,v));
+      return e;
+    };
+    const txt = (tag, attrs, text) => { const e=el(tag,attrs); e.textContent=text; return e; };
+
+    // Defs (gradients)
+    const defs = document.createElementNS(NS, 'defs');
+
+    const gVal = document.createElementNS(NS, 'linearGradient');
+    gVal.id='gVal'; gVal.setAttribute('x1','0'); gVal.setAttribute('y1','0'); gVal.setAttribute('x2','0'); gVal.setAttribute('y2','1');
+    const sv1=document.createElementNS(NS,'stop'); sv1.setAttribute('offset','0%'); sv1.setAttribute('stop-color','#3d85f0'); sv1.setAttribute('stop-opacity','0.35');
+    const sv2=document.createElementNS(NS,'stop'); sv2.setAttribute('offset','100%'); sv2.setAttribute('stop-color','#3d85f0'); sv2.setAttribute('stop-opacity','0.02');
+    gVal.append(sv1,sv2);
+
+    const gInv = document.createElementNS(NS, 'linearGradient');
+    gInv.id='gInv'; gInv.setAttribute('x1','0'); gInv.setAttribute('y1','0'); gInv.setAttribute('x2','0'); gInv.setAttribute('y2','1');
+    const si1=document.createElementNS(NS,'stop'); si1.setAttribute('offset','0%'); si1.setAttribute('stop-color','#254d7a'); si1.setAttribute('stop-opacity','0.5');
+    const si2=document.createElementNS(NS,'stop'); si2.setAttribute('offset','100%'); si2.setAttribute('stop-color','#254d7a'); si2.setAttribute('stop-opacity','0.05');
+    gInv.append(si1,si2);
+
+    defs.append(gVal, gInv);
+    svg.append(defs);
+
+    // Grid lines (5 horizontal)
+    for (let i=0; i<=4; i++) {
+      const v = maxVal * i / 4;
+      const y = py(v);
+      svg.append(
+        el('line', { x1:PL, x2:W-PR, y1:y, y2:y, stroke:'#1a3352', 'stroke-width':1 }),
+        txt('text', { x:PL-6, y:y+4, 'text-anchor':'end', fill:'#334d68', 'font-size':10 },
+          v >= 1e6 ? (v/1e6).toFixed(1)+'M' : Math.round(v/1000)+'K')
+      );
+    }
+
+    // Area — invested
+    const invPts = data.map((d,i) => `${px(i)},${py(d.invested)}`).join(' ');
+    svg.append(el('polygon', { points:`${px(0)},${py(0)} ${invPts} ${px(n-1)},${py(0)}`, fill:'url(#gInv)' }));
+    const invD = data.map((d,i) => `${i?'L':'M'} ${px(i)} ${py(d.invested)}`).join(' ');
+    svg.append(el('path', { d:invD, fill:'none', stroke:'#254d7a', 'stroke-width':1.5, 'stroke-dasharray':'4,3' }));
+
+    // Area — value
+    const valPts = data.map((d,i) => `${px(i)},${py(d.value)}`).join(' ');
+    svg.append(el('polygon', { points:`${px(0)},${py(0)} ${valPts} ${px(n-1)},${py(0)}`, fill:'url(#gVal)' }));
+    const valD = data.map((d,i) => `${i?'L':'M'} ${px(i)} ${py(d.value)}`).join(' ');
+    svg.append(el('path', { d:valD, fill:'none', stroke:'#3d85f0', 'stroke-width':2.5, 'stroke-linejoin':'round' }));
+
+    // X axis labels (every N years)
+    const step = Math.max(1, Math.floor(n / 8));
+    data.forEach((d,i) => {
+      if (i === 0 || i === n-1 || i % step === 0) {
+        svg.append(txt('text', { x:px(i), y:H-PB+15, 'text-anchor':'middle', fill:'#334d68', 'font-size':10 }, `ปี ${d.year}`));
+      }
+    });
+
+    // Last point dot + value label
+    const last = data[data.length-1];
+    svg.append(
+      el('circle', { cx:px(n-1), cy:py(last.value), r:4, fill:'#0c1a2c', stroke:'#3d85f0', 'stroke-width':2 }),
+      txt('text', { x:px(n-1)-4, y:py(last.value)-10, 'text-anchor':'end', fill:'#60a5fa', 'font-size':10, 'font-weight':700 },
+        last.value >= 1e6 ? (last.value/1e6).toFixed(2)+'M' : Math.round(last.value/1000)+'K')
+    );
+  }
+</script>
+
+</body>
+</html>
